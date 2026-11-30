@@ -1,0 +1,7 @@
+{
+  "name": "errandloop",
+  "description": "Drop errands on a map and get the shortest route, solved locally in your browser with 2-opt and or-opt.",
+  "language": "TypeScript",
+  "arc_days": 7,
+  "pages": true
+}

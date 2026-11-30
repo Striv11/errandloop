@@ -1,0 +1,63 @@
+# errandloop
+
+> Drop your errands on a map and get the shortest route through them, solved entirely in your browser.
+
+**Live demo:** https://striv11.github.io/errandloop/ (planned: deployed by `pages.yml`; day 1 ships a placeholder page and the tested solver)
+
+![CI](https://github.com/Striv11/errandloop/actions/workflows/ci.yml/badge.svg)
+
+## Problem
+
+Doing five to fifty errands in a day is a travelling-salesman problem. Map apps order stops by hand or send your list to a server. Most people just zig-zag across town.
+
+## Motivation
+
+Build the optimiser from scratch and make it product-grade: a nearest-neighbour start, 2-opt and or-opt local search, and seeded random restarts, checked against an exact Held-Karp solver. Everything runs client-side. Only public OpenStreetMap tiles are fetched, and your stops never leave the device.
+
+## Architecture
+
+```
+ map click / import ──► stops[] ──► haversine matrix ──► solve() ──► order[]
+                                          │                 │
+                                   (Web Worker, day 3)  NN → 2-opt → or-opt (+ restarts)
+ order[] ──► route line, ETAs, GPX export, shareable URL hash
+```
+
+Invariants: the start stop never moves; every stop appears exactly once; local search never lengthens a route; results are deterministic for a given seed.
+
+Code layout: `src/solver/` (geo, tour, improve, index), `tests/`.
+
+## Setup
+
+```
+npm ci
+bash check.sh      # format, lint, typecheck, tests
+npm run dev        # dev server
+npm run build      # static build in dist/
+```
+
+Requires Node 22+.
+
+## Demo
+
+Planned. Day 1: run `npm test` to see the solver match the exact optimum on random instances. The interactive map demo lands on day 2 to 3.
+
+## Design decisions & trade-offs
+
+- Haversine distances, not road distances: no network calls and instant results, at the cost of ignoring one-way streets.
+- 2-opt plus or-opt with restarts rather than a full Lin-Kernighan: simple, testable, and within a few percent of optimal at errand scale.
+- Open and closed routes share one code path; open routes just don't pay for the way back.
+
+## Roadmap
+
+- [x] Solver core with exact-optimum tests (day 1)
+- [ ] Slippy map and stop entry (day 2)
+- [ ] Web Worker solving (day 3)
+- [ ] Dwell times and time windows (day 4)
+- [ ] Import, GPX export, share links (day 5)
+- [ ] Design system, shortcuts, screenshots (day 6)
+- [ ] Playwright E2E, benchmark, release (day 7)
+
+## License
+
+MIT. See [LICENSE](LICENSE).
