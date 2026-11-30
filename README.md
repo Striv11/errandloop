@@ -25,7 +25,7 @@ Build the optimiser from scratch and make it product-grade: a nearest-neighbour 
 
 Invariants: the start stop never moves; every stop appears exactly once; local search never lengthens a route; results are deterministic for a given seed.
 
-Code layout: `src/solver/` (geo, tour, improve, index), `tests/`.
+Code layout: `src/solver/` (geo, tour, improve, index), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
 
 ## Setup
 
@@ -40,7 +40,7 @@ Requires Node 22+.
 
 ## Demo
 
-Planned. Day 1: run `npm test` to see the solver match the exact optimum on random instances. The interactive map demo lands on day 2 to 3.
+Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-click to zoom. Solving from the UI lands on day 3; `npm test` already shows the solver matching the exact optimum.
 
 ## Design decisions & trade-offs
 
@@ -51,7 +51,7 @@ Planned. Day 1: run `npm test` to see the solver match the exact optimum on rand
 ## Roadmap
 
 - [x] Solver core with exact-optimum tests (day 1)
-- [ ] Slippy map and stop entry (day 2)
+- [x] Slippy map and stop entry (day 2)
 - [ ] Web Worker solving (day 3)
 - [ ] Dwell times and time windows (day 4)
 - [ ] Import, GPX export, share links (day 5)
