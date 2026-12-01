@@ -133,3 +133,18 @@ describe("StopList", () => {
     expect(l.remove(a.id)).toBe(false);
   });
 });
+
+describe("StopList.update", () => {
+  it("patches dwell and windows, and rejects negative dwell", () => {
+    const l = new StopList();
+    const s = l.add({ lat: 1, lng: 2 });
+    expect(s.dwell).toBe(0);
+    expect(l.update(s.id, { dwell: 15, open: 600, close: 700 })).toBe(true);
+    expect(l.stops[0]).toMatchObject({ dwell: 15, open: 600, close: 700 });
+    expect(l.update(s.id, { open: undefined })).toBe(true);
+    expect(l.stops[0]!.open).toBeUndefined();
+    expect(l.update(s.id, { dwell: -1 })).toBe(false);
+    expect(l.update(999, { dwell: 1 })).toBe(false);
+    expect(l.stops[0]!.dwell).toBe(15);
+  });
+});

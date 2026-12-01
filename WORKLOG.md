@@ -28,3 +28,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: keeping the handler pure makes the worker testable in Node without a browser; only the 3-line shim is untested.
 - Not verified: the real `Worker` and canvas rendering in a browser (`vite build` bundles the worker fine). Playwright comes on day 7.
 - Next: day 4, dwell times, time windows and ETAs.
+
+## 2026-12-02 (day 4)
+
+- Added constraints: `schedule.ts` simulates a visiting order (travel at walking/driving speed, wait for opening, dwell, lateness past closing) and `constrained.ts` runs 2-opt/or-opt/restarts on distance + lateness penalty by re-simulating each candidate.
+- The worker protocol takes optional `constraints` and returns a `schedule`; the UI always sends them and shows per-stop dwell/opens/closes inputs, an ETA line per stop (wait or late flagged), a walk/drive selector, a leave-at time and a finish time.
+- Tests (13 new): schedule arithmetic, windows forcing order (closing and opening cases), determinism, within 5% of a brute-force optimum on 15 random 7-stop constrained instances, protocol validation, `StopList.update`, time parsing.
+- Learned: the delta-evaluation tricks from plain 2-opt do not survive time windows; waiting is free in this cost, so the solver does not minimise total duration (documented trade-off).
+- Not verified: the new UI inputs in a real browser (no E2E until day 7); `vite build` succeeds.
+- Next: day 5, import (lat,lng/GPX/CSV), GPX export, shareable URL hash.

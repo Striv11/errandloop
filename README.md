@@ -25,7 +25,7 @@ Build the optimiser from scratch and make it product-grade: a nearest-neighbour 
 
 Invariants: the start stop never moves; every stop appears exactly once; local search never lengthens a route; results are deterministic for a given seed.
 
-Code layout: `src/solver/` (geo, tour, improve, index, plus protocol/client/worker for off-thread solving), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
+Code layout: `src/solver/` (geo, tour, improve, index, schedule and constrained for dwell/time windows, plus protocol/client/worker for off-thread solving), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
 
 ## Setup
 
@@ -46,6 +46,7 @@ Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-cl
 
 - Haversine distances, not road distances: no network calls and instant results, at the cost of ignoring one-way streets.
 - 2-opt plus or-opt with restarts rather than a full Lin-Kernighan: simple, testable, and within a few percent of optimal at errand scale.
+- Time windows are a soft constraint: cost is distance plus a large per-minute lateness penalty, so an infeasible plan still yields the least-late route (flagged in the UI). Waiting for a window to open is free, so the solver minimises distance, not total duration. Because windows make costs non-local, constrained search re-simulates the whole schedule per candidate move (O(n) each), which is fine at errand scale.
 - Open and closed routes share one code path; open routes just don't pay for the way back.
 
 ## Roadmap
@@ -53,7 +54,7 @@ Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-cl
 - [x] Solver core with exact-optimum tests (day 1)
 - [x] Slippy map and stop entry (day 2)
 - [x] Web Worker solving (day 3)
-- [ ] Dwell times and time windows (day 4)
+- [x] Dwell times and time windows (day 4)
 - [ ] Import, GPX export, share links (day 5)
 - [ ] Design system, shortcuts, screenshots (day 6)
 - [ ] Playwright E2E, benchmark, release (day 7)

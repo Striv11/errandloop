@@ -49,6 +49,26 @@
       #stops li {
         margin: 0.4rem 0;
       }
+      #stops .times {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        font-size: 0.85rem;
+      }
+      #stops .times input {
+        width: 5.5rem;
+      }
+      #stops .eta {
+        font-size: 0.85rem;
+        color: #555;
+      }
+      #stops .eta.late {
+        color: #b91c1c;
+      }
+      #options label {
+        display: block;
+        margin: 0.25rem 0;
+      }
       #stops button {
         margin-left: 0.25rem;
       }
@@ -77,6 +97,14 @@
           <label
             ><input type="checkbox" id="closed" checked /> Return to the first stop</label
           >
+          <label
+            >Travel by
+            <select id="mode">
+              <option value="drive">driving (30 km/h)</option>
+              <option value="walk">walking (5 km/h)</option>
+            </select></label
+          >
+          <label>Leave at <input type="time" id="leave" value="09:00" /></label>
           <p id="status" role="status" aria-live="polite"></p>
         </fieldset>
         <ol id="stops"></ol>

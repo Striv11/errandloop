@@ -3,7 +3,14 @@ import type { LatLng } from "../solver/geo";
 export interface Stop extends LatLng {
   id: number;
   label: string;
+  /** Minutes spent at the stop. */
+  dwell: number;
+  /** Opening/closing of the service window, minutes since midnight. */
+  open?: number;
+  close?: number;
 }
+
+export type StopPatch = Partial<Pick<Stop, "label" | "dwell" | "open" | "close">>;
 
 /** Immutable stop list with stable ids. */
 export class StopList {
@@ -16,7 +23,7 @@ export class StopList {
 
   add(p: LatLng, label?: string): Stop {
     const id = this.nextId++;
-    const stop = { id, lat: p.lat, lng: p.lng, label: label ?? `Stop ${id}` };
+    const stop = { id, lat: p.lat, lng: p.lng, label: label ?? `Stop ${id}`, dwell: 0 };
     this.items = [...this.items, stop];
     return stop;
   }
@@ -38,6 +45,16 @@ export class StopList {
     const [s] = next.splice(i, 1);
     next.splice(j, 0, s!);
     this.items = next;
+    return true;
+  }
+
+  /** Patch a stop's label, dwell or window; `undefined` clears open/close. */
+  update(id: number, patch: StopPatch): boolean {
+    const i = this.items.findIndex((s) => s.id === id);
+    if (i < 0) return false;
+    const next = { ...this.items[i]!, ...patch };
+    if (!Number.isFinite(next.dwell) || next.dwell < 0) return false;
+    this.items = this.items.map((s, k) => (k === i ? next : s));
     return true;
   }
 
