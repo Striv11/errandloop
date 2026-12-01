@@ -19,3 +19,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: fractional zoom is easiest by drawing integer-zoom tiles scaled by 2^(z - round z).
 - Not verified: the canvas/pointer code (view.ts) has no automated test or browser check; only the pure math is tested. Playwright arrives on day 7.
 - Next: day 3, run `solve` in a Web Worker and draw the route with a closed/open toggle.
+
+## 2026-12-01 (day 3)
+
+- Solving now runs in a Web Worker: `protocol.ts` holds the pure `handleSolve` request handler, `worker.ts` is a thin message shim, `client.ts` is a latest-wins `SolverClient` (superseded requests resolve to `null`, worker errors reject).
+- UI: route re-solves after every edit, closed/open checkbox, first stop is the fixed start, status line shows "Solving…" / total distance / errors; stops are numbered in visiting order on the map.
+- Tests (9 new): `handleSolve` equals direct `solve` for the same seed (open and closed), start fixed, empty/single/invalid input, client latest-wins, error and dispose paths via a fake worker.
+- Learned: keeping the handler pure makes the worker testable in Node without a browser; only the 3-line shim is untested.
+- Not verified: the real `Worker` and canvas rendering in a browser (`vite build` bundles the worker fine). Playwright comes on day 7.
+- Next: day 4, dwell times, time windows and ETAs.

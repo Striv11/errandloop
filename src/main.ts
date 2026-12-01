@@ -1,10 +1,56 @@
 import { MapView } from "./map/view";
 import { StopList } from "./map/stops";
+import { SolverClient } from "./solver/client";
 
 const stops = new StopList();
 const canvas = document.querySelector<HTMLCanvasElement>("#map")!;
 const list = document.querySelector<HTMLOListElement>("#stops")!;
 const empty = document.querySelector<HTMLElement>("#empty")!;
+
+const closedBox = document.querySelector<HTMLInputElement>("#closed")!;
+const status = document.querySelector<HTMLElement>("#status")!;
+const solver = new SolverClient(
+  new Worker(new URL("./solver/worker.ts", import.meta.url), { type: "module" }),
+);
+const SEED = 1;
+
+function setStatus(text: string, error = false): void {
+  status.textContent = text;
+  status.classList.toggle("error", error);
+}
+
+function fmtDistance(m: number): string {
+  return m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
+}
+
+/** Re-solve after every edit; the first stop is the fixed start. */
+async function resolve(): Promise<void> {
+  const current = stops.stops;
+  if (current.length < 3) {
+    map.setStops(
+      current,
+      current.map((_, i) => i),
+    );
+    setStatus(current.length ? "Add more stops to optimise the route." : "");
+    return;
+  }
+  setStatus("Solving…");
+  try {
+    const res = await solver.solve({
+      points: current.map(({ lat, lng }) => ({ lat, lng })),
+      closed: closedBox.checked,
+      start: 0,
+      seed: SEED,
+    });
+    if (!res) return; // superseded by a newer edit
+    const order = closedBox.checked ? [...res.order, res.order[0]!] : res.order;
+    map.setStops(current, order);
+    setStatus(`Route: ${fmtDistance(res.length)} through ${current.length} stops.`);
+  } catch (e) {
+    setStatus(`Could not solve: ${e instanceof Error ? e.message : e}`, true);
+  }
+}
+closedBox.addEventListener("change", () => void resolve());
 
 const map = new MapView(canvas, {
   onAdd: (p) => {
@@ -40,6 +86,6 @@ function render(): void {
     }),
   );
   empty.hidden = stops.stops.length > 0;
-  map.setStops(stops.stops);
+  void resolve();
 }
 render();

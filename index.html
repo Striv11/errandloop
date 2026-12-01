@@ -30,6 +30,19 @@
         touch-action: none;
         cursor: crosshair;
       }
+      #options {
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        margin: 0.5rem 0;
+      }
+      #status {
+        margin: 0.4rem 0 0;
+        color: #555;
+        font-size: 0.9rem;
+      }
+      #status.error {
+        color: #b91c1c;
+      }
       #stops {
         padding-left: 1.5rem;
       }
@@ -59,6 +72,13 @@
         <p id="empty">
           Click the map to drop your first stop. Drag to pan, scroll to zoom.
         </p>
+        <fieldset id="options">
+          <legend>Route</legend>
+          <label
+            ><input type="checkbox" id="closed" checked /> Return to the first stop</label
+          >
+          <p id="status" role="status" aria-live="polite"></p>
+        </fieldset>
         <ol id="stops"></ol>
       </aside>
       <canvas id="map" aria-label="Map: click to add a stop"></canvas>

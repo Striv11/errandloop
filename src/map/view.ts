@@ -161,6 +161,9 @@ export class MapView {
     ctx.font = "bold 12px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
+    // Number stops by visiting order when a route is set, else by list position.
+    const rank = new Map<number, number>();
+    for (const idx of this.route) if (!rank.has(idx)) rank.set(idx, rank.size + 1);
     this.stops.forEach((s, i) => {
       const p = latLngToScreen(view, s);
       ctx.beginPath();
@@ -171,7 +174,7 @@ export class MapView {
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = "#fff";
-      ctx.fillText(String(i + 1), p.x, p.y + 0.5);
+      ctx.fillText(String(rank.get(i) ?? i + 1), p.x, p.y + 0.5);
     });
     ctx.fillStyle = "rgba(255,255,255,.8)";
     ctx.font = "10px system-ui, sans-serif";

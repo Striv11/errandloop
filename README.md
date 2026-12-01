@@ -19,13 +19,13 @@ Build the optimiser from scratch and make it product-grade: a nearest-neighbour 
 ```
  map click / import ──► stops[] ──► haversine matrix ──► solve() ──► order[]
                                           │                 │
-                                   (Web Worker, day 3)  NN → 2-opt → or-opt (+ restarts)
+                                   (Web Worker)  NN → 2-opt → or-opt (+ restarts)
  order[] ──► route line, ETAs, GPX export, shareable URL hash
 ```
 
 Invariants: the start stop never moves; every stop appears exactly once; local search never lengthens a route; results are deterministic for a given seed.
 
-Code layout: `src/solver/` (geo, tour, improve, index), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
+Code layout: `src/solver/` (geo, tour, improve, index, plus protocol/client/worker for off-thread solving), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
 
 ## Setup
 
@@ -40,7 +40,7 @@ Requires Node 22+.
 
 ## Demo
 
-Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-click to zoom. Solving from the UI lands on day 3; `npm test` already shows the solver matching the exact optimum.
+Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-click to zoom. The route re-solves in a Web Worker after every edit (first stop is the fixed start; toggle closed/open), and `npm test` shows the solver matching the exact optimum.
 
 ## Design decisions & trade-offs
 
@@ -52,7 +52,7 @@ Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-cl
 
 - [x] Solver core with exact-optimum tests (day 1)
 - [x] Slippy map and stop entry (day 2)
-- [ ] Web Worker solving (day 3)
+- [x] Web Worker solving (day 3)
 - [ ] Dwell times and time windows (day 4)
 - [ ] Import, GPX export, share links (day 5)
 - [ ] Design system, shortcuts, screenshots (day 6)
