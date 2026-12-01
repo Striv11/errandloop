@@ -115,3 +115,34 @@ describe("SolverClient", () => {
     await expect(p).rejects.toThrow("out of range");
   });
 });
+
+describe("handleSolve with constraints", () => {
+  const specs = pts.map(() => ({ dwell: 5 }));
+  const constraints = { specs, speed: 8.3, startTime: 540 };
+  const req: SolveRequest = {
+    id: 1,
+    points: pts,
+    closed: false,
+    start: 0,
+    seed: 3,
+    constraints,
+  };
+
+  it("returns a schedule aligned with the order", () => {
+    const res = handleSolve(req);
+    if (!res.ok) throw new Error(res.error);
+    expect(res.schedule?.arrive).toHaveLength(pts.length);
+    expect(res.schedule?.arrive[0]).toBe(540);
+    expect([...res.order].sort((a, b) => a - b)).toEqual(pts.map((_, i) => i));
+  });
+
+  it("rejects mismatched specs and bad speed", () => {
+    const a = handleSolve({
+      ...req,
+      constraints: { ...constraints, specs: specs.slice(1) },
+    });
+    expect(a.ok).toBe(false);
+    const b = handleSolve({ ...req, constraints: { ...constraints, speed: 0 } });
+    expect(b.ok).toBe(false);
+  });
+});

@@ -1,4 +1,5 @@
 import type { SolveRequest, SolveResponse } from "./protocol";
+import type { Schedule } from "./schedule";
 
 /** Minimal Worker surface, so tests can supply a fake. */
 export interface WorkerLike {
@@ -9,7 +10,7 @@ export interface WorkerLike {
 }
 
 export type SolveInput = Omit<SolveRequest, "id">;
-export type SolveResult = { order: number[]; length: number };
+export type SolveResult = { order: number[]; length: number; schedule?: Schedule };
 
 /**
  * Latest-wins solver client: starting a new solve supersedes any in-flight one,
@@ -50,7 +51,8 @@ export class SolverClient {
     const p = this.pending.get(res.id);
     if (!p) return; // superseded
     this.pending.delete(res.id);
-    if (res.ok) p.resolve({ order: res.order, length: res.length });
+    if (res.ok)
+      p.resolve({ order: res.order, length: res.length, schedule: res.schedule });
     else p.reject(new Error(res.error));
   }
 
