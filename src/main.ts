@@ -1,5 +1,8 @@
 import { MapView } from "./map/view";
 import { StopList } from "./map/stops";
+import { parseImport } from "./io/importer";
+import { toGpx } from "./io/gpx";
+import { decodePlan, encodePlan } from "./io/share";
 import { SolverClient } from "./solver/client";
 import {
   SPEED_MPS,
@@ -18,6 +21,7 @@ const closedBox = document.querySelector<HTMLInputElement>("#closed")!;
 const modeSelect = document.querySelector<HTMLSelectElement>("#mode")!;
 const leaveInput = document.querySelector<HTMLInputElement>("#leave")!;
 /** Latest schedule keyed by stop id, for ETA display in the list. */
+let lastOrder: number[] = [];
 let etas = new Map<number, { arrive: number; begin: number; late: number }>();
 const status = document.querySelector<HTMLElement>("#status")!;
 const solver = new SolverClient(
@@ -42,6 +46,7 @@ async function resolve(): Promise<void> {
       current,
       current.map((_, i) => i),
     );
+    lastOrder = current.map((_, i) => i);
     setStatus(current.length ? "Add more stops to optimise the route." : "");
     return;
   }
@@ -61,6 +66,7 @@ async function resolve(): Promise<void> {
     if (!res) return; // superseded by a newer edit
     const order = closedBox.checked ? [...res.order, res.order[0]!] : res.order;
     map.setStops(current, order);
+    lastOrder = res.order;
     etas = scheduleByStop(current, res.order, res.schedule);
     const late = res.schedule?.totalLate ?? 0;
     const finish = res.schedule ? ` Done by ${formatTime(res.schedule.finish)}.` : "";
@@ -184,5 +190,99 @@ function render(): void {
   );
   empty.hidden = stops.stops.length > 0;
   void resolve();
+}
+const toolStatus = document.querySelector<HTMLElement>("#toolstatus")!;
+const pasteBox = document.querySelector<HTMLTextAreaElement>("#paste")!;
+const MAX_STOPS = 500;
+
+function centreOn(points: readonly { lat: number; lng: number }[]): void {
+  if (!points.length) return;
+  const lat = points.reduce((a, p) => a + p.lat, 0) / points.length;
+  const lng = points.reduce((a, p) => a + p.lng, 0) / points.length;
+  map.setCenter({ lat, lng }, 12);
+}
+
+/** Add imported points, reporting skipped input, and recentre the map. */
+function importText(text: string): void {
+  const { points, errors } = parseImport(text);
+  const take = points.slice(0, Math.max(0, MAX_STOPS - stops.stops.length));
+  for (const p of take) stops.add(p, p.label);
+  const notes = [...errors];
+  if (take.length < points.length) notes.push(`Stop limit of ${MAX_STOPS} reached.`);
+  toolStatus.textContent =
+    `Added ${take.length} stop${take.length === 1 ? "" : "s"}.` +
+    (notes.length
+      ? ` ${notes.slice(0, 3).join(" ")}${notes.length > 3 ? " …" : ""}`
+      : "");
+  toolStatus.classList.toggle("error", notes.length > 0);
+  if (take.length) {
+    centreOn(take);
+    render();
+  }
+}
+
+document.querySelector("#import")!.addEventListener("click", () => {
+  importText(pasteBox.value);
+  pasteBox.value = "";
+});
+document.querySelector<HTMLInputElement>("#file")!.addEventListener("change", (e) => {
+  const input = e.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+  void file.text().then((t) => importText(t));
+  input.value = "";
+});
+document.querySelector("#export")!.addEventListener("click", () => {
+  const current = stops.stops;
+  if (!current.length) {
+    toolStatus.textContent = "Nothing to export yet.";
+    return;
+  }
+  const ordered = lastOrder.map((i) => current[i]!);
+  if (closedBox.checked && ordered.length > 1) ordered.push(ordered[0]!);
+  const url = URL.createObjectURL(
+    new Blob([toGpx(ordered)], { type: "application/gpx+xml" }),
+  );
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "errandloop.gpx";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+document.querySelector("#share")!.addEventListener("click", () => {
+  const hash = encodePlan({
+    closed: closedBox.checked,
+    mode: modeSelect.value as TravelMode,
+    leave: parseTime(leaveInput.value) ?? 9 * 60,
+    stops: stops.stops.map((s) => ({
+      lat: s.lat,
+      lng: s.lng,
+      label: s.label,
+      dwell: s.dwell,
+      ...(s.open === undefined ? {} : { open: s.open }),
+      ...(s.close === undefined ? {} : { close: s.close }),
+    })),
+  });
+  history.replaceState(null, "", hash);
+  const done = (msg: string) => (toolStatus.textContent = msg);
+  void (navigator.clipboard?.writeText(location.href) ?? Promise.reject()).then(
+    () => done("Share link copied."),
+    () => done("The link is in the address bar; copy it from there."),
+  );
+});
+
+const shared = decodePlan(location.hash);
+if (shared) {
+  closedBox.checked = shared.closed;
+  modeSelect.value = shared.mode;
+  leaveInput.value = formatTime(shared.leave);
+  for (const s of shared.stops) {
+    const added = stops.add(s, s.label);
+    stops.update(added.id, { dwell: s.dwell, open: s.open, close: s.close });
+  }
+  centreOn(shared.stops);
+} else if (location.hash.startsWith("#plan=")) {
+  toolStatus.textContent = "The share link could not be read, so it was ignored.";
+  toolStatus.classList.add("error");
 }
 render();

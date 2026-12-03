@@ -37,3 +37,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: the delta-evaluation tricks from plain 2-opt do not survive time windows; waiting is free in this cost, so the solver does not minimise total duration (documented trade-off).
 - Not verified: the new UI inputs in a real browser (no E2E until day 7); `vite build` succeeds.
 - Next: day 5, import (lat,lng/GPX/CSV), GPX export, shareable URL hash.
+
+## 2026-12-03 (day 5)
+
+- Added `src/io/`: `importer.ts` (pasted `lat,lng[,label]` lines with comma/semicolon/space separators, CSV with header and quoted names, GPX dispatch; bad lines are reported with line numbers, good ones kept), `gpx.ts` (GPX 1.1 `<rte>` export, regex-based `wpt`/`rtept` parser with XML escaping), `share.ts` (base64url JSON `#plan=` hash with strict validation, so malformed or hostile hashes return `null`).
+- UI: paste box, file picker, "Download GPX" (in visiting order, closing back to the start for closed routes), "Copy share link", and restore from the hash on load.
+- Tests (8 new): GPX round-trip with special characters, track points ignored, CSV header reordering, error reporting, share round-trip with unicode and optional windows, rejection of bad hashes.
+- Learned: the first CSV test caught labels swallowing the remaining columns once a header was present; free-text label joining only applies to headerless lines. A regex GPX parser avoids needing DOMParser, so it is testable in Node.
+- Not verified: file picker, download and clipboard in a real browser (E2E on day 7). Dwell/windows are not in GPX; they travel only via share links.
+- Next: day 6, light/dark theme, keyboard shortcuts, phone layout polish, screenshots.

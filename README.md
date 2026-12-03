@@ -25,7 +25,7 @@ Build the optimiser from scratch and make it product-grade: a nearest-neighbour 
 
 Invariants: the start stop never moves; every stop appears exactly once; local search never lengthens a route; results are deterministic for a given seed.
 
-Code layout: `src/solver/` (geo, tour, improve, index, schedule and constrained for dwell/time windows, plus protocol/client/worker for off-thread solving), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
+Code layout: `src/solver/` (geo, tour, improve, index, schedule and constrained for dwell/time windows, plus protocol/client/worker for off-thread solving), `src/io/` (lat,lng/CSV/GPX import, GPX export, share-link encoding), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
 
 ## Setup
 
@@ -40,7 +40,7 @@ Requires Node 22+.
 
 ## Demo
 
-Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-click to zoom. The route re-solves in a Web Worker after every edit (first stop is the fixed start; toggle closed/open), and `npm test` shows the solver matching the exact optimum.
+Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-click to zoom. The route re-solves in a Web Worker after every edit (first stop is the fixed start; toggle closed/open), paste `lat,lng,name` lines or open a GPX/CSV file to add stops, download the route as GPX, or copy a share link (`#plan=...` in the URL restores stops, windows and settings; nothing is uploaded). `npm test` shows the solver matching the exact optimum.
 
 ## Design decisions & trade-offs
 
@@ -55,7 +55,7 @@ Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-cl
 - [x] Slippy map and stop entry (day 2)
 - [x] Web Worker solving (day 3)
 - [x] Dwell times and time windows (day 4)
-- [ ] Import, GPX export, share links (day 5)
+- [x] Import, GPX export, share links (day 5)
 - [ ] Design system, shortcuts, screenshots (day 6)
 - [ ] Playwright E2E, benchmark, release (day 7)
 
