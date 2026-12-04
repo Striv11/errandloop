@@ -25,7 +25,7 @@ Build the optimiser from scratch and make it product-grade: a nearest-neighbour 
 
 Invariants: the start stop never moves; every stop appears exactly once; local search never lengthens a route; results are deterministic for a given seed.
 
-Code layout: `src/solver/` (geo, tour, improve, index, schedule and constrained for dwell/time windows, plus protocol/client/worker for off-thread solving), `src/io/` (lat,lng/CSV/GPX import, GPX export, share-link encoding), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
+Code layout: `src/solver/` (geo, tour, improve, index, schedule and constrained for dwell/time windows, plus protocol/client/worker for off-thread solving), `src/io/` (lat,lng/CSV/GPX import, GPX export, share-link encoding), `src/ui/` (theme preference/palettes and keyboard shortcut mapping), `src/map/` (Web-Mercator projection and tile math, canvas map view, stop list), `tests/`.
 
 ## Setup
 
@@ -42,6 +42,8 @@ Requires Node 22+.
 
 Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-click to zoom. The route re-solves in a Web Worker after every edit (first stop is the fixed start; toggle closed/open), paste `lat,lng,name` lines or open a GPX/CSV file to add stops, download the route as GPX, or copy a share link (`#plan=...` in the URL restores stops, windows and settings; nothing is uploaded). `npm test` shows the solver matching the exact optimum.
 
+Keyboard shortcuts (ignored while typing in a field): `A` add a stop at the map centre, `Delete` remove the last stop, `S` re-solve, `T` cycle theme (system, light, dark; remembered locally), `?` toggle help.
+
 ## Design decisions & trade-offs
 
 - Haversine distances, not road distances: no network calls and instant results, at the cost of ignoring one-way streets.
@@ -56,7 +58,7 @@ Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-cl
 - [x] Web Worker solving (day 3)
 - [x] Dwell times and time windows (day 4)
 - [x] Import, GPX export, share links (day 5)
-- [ ] Design system, shortcuts, screenshots (day 6)
+- [~] Design system and shortcuts done; screenshots and error-state polish pending (day 6)
 - [ ] Playwright E2E, benchmark, release (day 7)
 
 ## License

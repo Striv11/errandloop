@@ -46,3 +46,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Learned: the first CSV test caught labels swallowing the remaining columns once a header was present; free-text label joining only applies to headerless lines. A regex GPX parser avoids needing DOMParser, so it is testable in Node.
 - Not verified: file picker, download and clipboard in a real browser (E2E on day 7). Dwell/windows are not in GPX; they travel only via share links.
 - Next: day 6, light/dark theme, keyboard shortcuts, phone layout polish, screenshots.
+
+## 2026-12-04 (day 6, part 1)
+
+- Added a design system in `index.html`: CSS variables for light/dark, a small type scale, focus rings, larger touch targets on phones. Theme preference (system/light/dark) is stored in localStorage and follows `prefers-color-scheme`; the canvas map gets its own dark palette and dimmed tiles (`src/ui/theme.ts`).
+- Added keyboard shortcuts (A, Delete, S, T, ?) as a pure `shortcutAction` mapper that ignores form controls and modifier keys, plus an in-page help panel.
+- Tests (8 new): theme parsing/cycling/resolution, palette completeness, shortcut mapping, typing and modifier guards.
+- Not verified: the UI in a real browser; no screenshots yet, so day 6 is marked partial (`[~]`).
+- Next: finish day 6 (error states, landing section, screenshots), then day 7 Playwright E2E and benchmark.

@@ -4,6 +4,8 @@ import { parseImport } from "./io/importer";
 import { toGpx } from "./io/gpx";
 import { decodePlan, encodePlan } from "./io/share";
 import { SolverClient } from "./solver/client";
+import { SHORTCUTS, shortcutAction } from "./ui/shortcuts";
+import { nextThemePref, parseThemePref, resolveTheme, type ThemePref } from "./ui/theme";
 import {
   SPEED_MPS,
   formatTime,
@@ -286,3 +288,74 @@ if (shared) {
   toolStatus.classList.add("error");
 }
 render();
+
+// Theme: persisted preference, following the OS setting unless overridden.
+const themeButton = document.querySelector<HTMLButtonElement>("#theme")!;
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+let themePref: ThemePref = parseThemePref(safeStorage("get"));
+function safeStorage(op: "get", value?: string): string | null;
+function safeStorage(op: "set", value: string): null;
+function safeStorage(op: "get" | "set", value?: string): string | null {
+  try {
+    if (op === "set") localStorage.setItem("errandloop-theme", value!);
+    else return localStorage.getItem("errandloop-theme");
+  } catch {
+    // Storage can be blocked (private mode); the theme just won't persist.
+  }
+  return null;
+}
+function applyTheme(): void {
+  const theme = resolveTheme(themePref, darkQuery.matches);
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = `Theme: ${themePref}`;
+  map.setTheme(theme);
+}
+function cycleTheme(): void {
+  themePref = nextThemePref(themePref);
+  safeStorage("set", themePref);
+  applyTheme();
+}
+themeButton.addEventListener("click", cycleTheme);
+darkQuery.addEventListener("change", applyTheme);
+applyTheme();
+
+// Keyboard shortcuts and their help panel.
+const help = document.querySelector<HTMLElement>("#help")!;
+document.querySelector("#helplist")!.replaceChildren(
+  ...SHORTCUTS.flatMap((s) => {
+    const dt = document.createElement("dt");
+    const kbd = document.createElement("kbd");
+    kbd.textContent = s.keys;
+    dt.append(kbd);
+    const dd = document.createElement("dd");
+    dd.textContent = s.help;
+    return [dt, dd];
+  }),
+);
+document.addEventListener("keydown", (e) => {
+  const target = e.target instanceof HTMLElement ? e.target : null;
+  const action = shortcutAction({
+    key: e.key,
+    ctrlKey: e.ctrlKey,
+    metaKey: e.metaKey,
+    altKey: e.altKey,
+    targetTag: target?.tagName,
+    isContentEditable: target?.isContentEditable,
+  });
+  if (!action) return;
+  e.preventDefault();
+  if (action === "add") {
+    if (stops.stops.length >= MAX_STOPS) {
+      toolStatus.textContent = `Stop limit of ${MAX_STOPS} reached.`;
+      toolStatus.classList.add("error");
+      return;
+    }
+    stops.add(map.center);
+    render();
+  } else if (action === "removeLast") {
+    const last = stops.stops.at(-1);
+    if (last && stops.remove(last.id)) render();
+  } else if (action === "solve") void resolve();
+  else if (action === "theme") cycleTheme();
+  else help.hidden = !help.hidden;
+});

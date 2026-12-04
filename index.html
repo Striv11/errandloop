@@ -5,9 +5,67 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>errandloop: shortest route through your errands</title>
     <style>
+      :root {
+        color-scheme: light;
+        --bg: #ffffff;
+        --fg: #1f2937;
+        --muted: #4b5563;
+        --border: #d1d5db;
+        --danger: #b91c1c;
+        --accent: #2563eb;
+        --surface: #f9fafb;
+        --step--1: 0.85rem;
+        --step-0: 1rem;
+        --step-1: 1.4rem;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #111827;
+        --fg: #e5e7eb;
+        --muted: #9ca3af;
+        --border: #374151;
+        --danger: #f87171;
+        --accent: #60a5fa;
+        --surface: #1f2937;
+      }
       body {
         margin: 0;
         font-family: system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+        font-size: var(--step-0);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      #head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      #help {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0.5rem 0.75rem;
+        margin: 0.5rem 0;
+      }
+      #help dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 0.2rem 0.75rem;
+        margin: 0;
+      }
+      #help dd {
+        margin: 0;
+      }
+      kbd {
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0 0.3rem;
+        font-size: var(--step--1);
       }
       #app {
         display: grid;
@@ -17,11 +75,11 @@
       aside {
         padding: 1rem;
         overflow: auto;
-        border-right: 1px solid #ddd;
+        border-right: 1px solid var(--border);
       }
       h1 {
         margin: 0 0 0.25rem;
-        font-size: 1.4rem;
+        font-size: var(--step-1);
       }
       #map {
         width: 100%;
@@ -31,17 +89,17 @@
         cursor: crosshair;
       }
       #options {
-        border: 1px solid #ddd;
+        border: 1px solid var(--border);
         border-radius: 6px;
         margin: 0.5rem 0;
       }
       #status {
         margin: 0.4rem 0 0;
-        color: #555;
-        font-size: 0.9rem;
+        color: var(--muted);
+        font-size: var(--step--1);
       }
       #status.error {
-        color: #b91c1c;
+        color: var(--danger);
       }
       #stops {
         padding-left: 1.5rem;
@@ -60,13 +118,13 @@
       }
       #stops .eta {
         font-size: 0.85rem;
-        color: #555;
+        color: var(--muted);
       }
       #stops .eta.late {
-        color: #b91c1c;
+        color: var(--danger);
       }
       #tools {
-        border: 1px solid #ddd;
+        border: 1px solid var(--border);
         border-radius: 6px;
         margin: 0.5rem 0;
       }
@@ -94,17 +152,33 @@
           order: 2;
           border-right: 0;
         }
+        #stops .times input {
+          width: 7rem;
+        }
+        button,
+        select,
+        input {
+          min-height: 2.25rem;
+        }
       }
     </style>
   </head>
   <body>
     <main id="app">
       <aside>
-        <h1>errandloop</h1>
+        <div id="head">
+          <h1>errandloop</h1>
+          <button type="button" id="theme" aria-label="Change theme">
+            Theme: system
+          </button>
+        </div>
         <p>Shortest route through your errands, computed entirely in your browser.</p>
         <p id="empty">
           Click the map to drop your first stop. Drag to pan, scroll to zoom.
         </p>
+        <section id="help" hidden aria-label="Keyboard shortcuts">
+          <dl id="helplist"></dl>
+        </section>
         <fieldset id="options">
           <legend>Route</legend>
           <label

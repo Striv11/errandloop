@@ -10,6 +10,7 @@ import {
 } from "./projection";
 import type { LatLng } from "../solver/geo";
 import type { Stop } from "./stops";
+import { PALETTES, type MapPalette, type Theme } from "../ui/theme";
 
 const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const DRAG_THRESHOLD = 4;
@@ -26,6 +27,7 @@ export class MapView {
   private stops: readonly Stop[] = [];
   private route: readonly number[] = [];
   private raf = 0;
+  private palette: MapPalette = PALETTES.light;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -42,6 +44,15 @@ export class MapView {
 
   setCenter(center: LatLng, zoom: number): void {
     this.view = { ...this.view, center, zoom: clampZoom(zoom) };
+    this.invalidate();
+  }
+
+  get center(): LatLng {
+    return this.view.center;
+  }
+
+  setTheme(theme: Theme): void {
+    this.palette = PALETTES[theme];
     this.invalidate();
   }
 
@@ -138,12 +149,14 @@ export class MapView {
     const { ctx, view } = this;
     const dpr = this.canvas.width / view.width;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = "#e8e4dc";
+    ctx.fillStyle = this.palette.background;
     ctx.fillRect(0, 0, view.width, view.height);
+    ctx.globalAlpha = this.palette.tileAlpha;
     for (const t of visibleTiles(view)) {
       const img = this.tile(t.z, t.x, t.y);
       if (img) ctx.drawImage(img, t.left, t.top, t.size + 0.5, t.size + 0.5);
     }
+    ctx.globalAlpha = 1;
     if (this.route.length > 1) {
       ctx.beginPath();
       this.route.forEach((idx, k) => {
@@ -153,7 +166,7 @@ export class MapView {
         if (k === 0) ctx.moveTo(p.x, p.y);
         else ctx.lineTo(p.x, p.y);
       });
-      ctx.strokeStyle = "#2563eb";
+      ctx.strokeStyle = this.palette.route;
       ctx.lineWidth = 3;
       ctx.lineJoin = "round";
       ctx.stroke();
@@ -168,15 +181,15 @@ export class MapView {
       const p = latLngToScreen(view, s);
       ctx.beginPath();
       ctx.arc(p.x, p.y, 11, 0, Math.PI * 2);
-      ctx.fillStyle = "#dc2626";
+      ctx.fillStyle = this.palette.stop;
       ctx.fill();
-      ctx.strokeStyle = "#fff";
+      ctx.strokeStyle = this.palette.stopRing;
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = "#fff";
+      ctx.fillStyle = this.palette.stopText;
       ctx.fillText(String(rank.get(i) ?? i + 1), p.x, p.y + 0.5);
     });
-    ctx.fillStyle = "rgba(255,255,255,.8)";
+    ctx.fillStyle = this.palette.attribution;
     ctx.font = "10px system-ui, sans-serif";
     ctx.textAlign = "right";
     ctx.fillText("© OpenStreetMap contributors", view.width - 6, view.height - 8);
