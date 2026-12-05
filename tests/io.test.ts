@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseGpx, toGpx } from "../src/io/gpx";
-import { parseImport } from "../src/io/importer";
+import { MAX_IMPORT_CHARS, parseImport } from "../src/io/importer";
 import { decodePlan, encodePlan, type Plan } from "../src/io/share";
 
 describe("GPX", () => {
@@ -87,5 +87,18 @@ describe("share links", () => {
     expect(decodePlan(bad)).toBeNull();
     const neg = encodePlan({ ...plan, stops: [{ ...plan.stops[0]!, dwell: -1 }] });
     expect(decodePlan(neg)).toBeNull();
+  });
+});
+
+describe("import size guard", () => {
+  it("rejects oversized input with one clear error", () => {
+    const big = "1,1\n".repeat(MAX_IMPORT_CHARS / 4 + 10);
+    const r = parseImport(big);
+    expect(r.points).toEqual([]);
+    expect(r.errors).toHaveLength(1);
+    expect(r.errors[0]).toMatch(/too large/);
+  });
+  it("accepts input just under the limit", () => {
+    expect(parseImport("1,1\n2,2").points).toHaveLength(2);
   });
 });

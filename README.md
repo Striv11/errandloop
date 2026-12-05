@@ -42,6 +42,8 @@ Requires Node 22+.
 
 Run `npm run dev`, click the map to drop stops, drag to pan, scroll or double-click to zoom. The route re-solves in a Web Worker after every edit (first stop is the fixed start; toggle closed/open), paste `lat,lng,name` lines or open a GPX/CSV file to add stops, download the route as GPX, or copy a share link (`#plan=...` in the URL restores stops, windows and settings; nothing is uploaded). `npm test` shows the solver matching the exact optimum.
 
+Error states: unreadable or oversized (>1 MB) imports are reported instead of added, bad lines are listed with line numbers, an unreadable share link is ignored with a message, and if map tiles cannot load a notice says stops and routing still work. An in-page "How it works" section explains the flow.
+
 Keyboard shortcuts (ignored while typing in a field): `A` add a stop at the map centre, `Delete` remove the last stop, `S` re-solve, `T` cycle theme (system, light, dark; remembered locally), `?` toggle help.
 
 ## Design decisions & trade-offs

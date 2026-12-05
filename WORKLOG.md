@@ -54,3 +54,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Tests (8 new): theme parsing/cycling/resolution, palette completeness, shortcut mapping, typing and modifier guards.
 - Not verified: the UI in a real browser; no screenshots yet, so day 6 is marked partial (`[~]`).
 - Next: finish day 6 (error states, landing section, screenshots), then day 7 Playwright E2E and benchmark.
+
+## 2026-12-05 (day 6, part 2)
+
+- Error states: imports over 1 MB are rejected with one clear message (`MAX_IMPORT_CHARS`), file read failures are reported, and `MapView.onTileError` drives a one-time notice when OSM tiles cannot load (the solver is offline-capable, so stops and routes keep working).
+- Added a collapsible "How it works" landing section to the sidebar; documented in README.
+- Tests (2 new): oversized input guard, near-limit input still parsed.
+- Not verified: the new notice and About section in a real browser. Screenshots are still missing (tiles need the network and I added no capture tooling), so day 6 stays `[~]`.
+- Next: capture README screenshots, then day 7: Playwright E2E, 200-stop benchmark, Pages link.

@@ -23,6 +23,8 @@ export interface MapViewOptions {
 export class MapView {
   private ctx: CanvasRenderingContext2D;
   private view: Viewport;
+  /** Called when a tile fails to load (offline, blocked); the route still works. */
+  onTileError: (() => void) | undefined;
   private tiles = new Map<string, HTMLImageElement | "pending">();
   private stops: readonly Stop[] = [];
   private route: readonly number[] = [];
@@ -136,7 +138,10 @@ export class MapView {
         this.tiles.set(key, img);
         this.invalidate();
       };
-      img.onerror = () => this.tiles.delete(key);
+      img.onerror = () => {
+        this.tiles.delete(key);
+        this.onTileError?.();
+      };
       img.src = TILE_URL.replace("{z}", `${z}`)
         .replace("{x}", `${x}`)
         .replace("{y}", `${y}`);

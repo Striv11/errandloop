@@ -68,6 +68,7 @@
         font-size: var(--step--1);
       }
       #app {
+        position: relative;
         display: grid;
         grid-template-columns: 22rem 1fr;
         height: 100vh;
@@ -95,6 +96,27 @@
       }
       #status {
         margin: 0.4rem 0 0;
+        color: var(--muted);
+        font-size: var(--step--1);
+      }
+      #mapnote {
+        position: absolute;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        max-width: 22rem;
+        margin: 0;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--danger);
+        border: 1px solid var(--border);
+        font-size: var(--step--1);
+      }
+      #mapnote[hidden] {
+        display: none;
+      }
+      #about {
+        margin: 0.5rem 0;
         color: var(--muted);
         font-size: var(--step--1);
       }
@@ -179,6 +201,19 @@
         <section id="help" hidden aria-label="Keyboard shortcuts">
           <dl id="helplist"></dl>
         </section>
+        <details id="about">
+          <summary>How it works</summary>
+          <ol>
+            <li>Click the map, or paste coordinates, to add errands.</li>
+            <li>
+              The first stop is your start. Set dwell times and opening hours per stop.
+            </li>
+            <li>
+              A solver running in your browser orders the stops. Nothing is uploaded.
+            </li>
+            <li>Export the route as GPX or copy a share link.</li>
+          </ol>
+        </details>
         <fieldset id="options">
           <legend>Route</legend>
           <label
@@ -211,6 +246,9 @@
         <ol id="stops"></ol>
       </aside>
       <canvas id="map" aria-label="Map: click to add a stop"></canvas>
+      <p id="mapnote" role="alert" hidden>
+        Map tiles could not be loaded (offline or blocked). Stops and routes still work.
+      </p>
     </main>
     <script type="module" src="/src/main.ts"></script>
   </body>

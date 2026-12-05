@@ -6,6 +6,9 @@ export interface ImportResult {
   errors: string[];
 }
 
+/** Upper bound on pasted/opened text, so a huge file cannot freeze the page. */
+export const MAX_IMPORT_CHARS = 1_000_000;
+
 function validPoint(lat: number, lng: number): boolean {
   return (
     Number.isFinite(lat) &&
@@ -44,6 +47,13 @@ function splitCsv(line: string): string[] {
  * `lng`/`lon` columns (plus optional `name`/`label`) is honoured.
  */
 export function parseImport(text: string): ImportResult {
+  if (text.length > MAX_IMPORT_CHARS)
+    return {
+      points: [],
+      errors: [
+        `Input is too large (${Math.round(text.length / 1000)} KB); the limit is ${MAX_IMPORT_CHARS / 1000} KB.`,
+      ],
+    };
   if (/<gpx[\s>]/i.test(text)) return parseGpx(text);
   const points: NamedPoint[] = [];
   const errors: string[] = [];

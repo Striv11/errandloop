@@ -231,7 +231,13 @@ document.querySelector<HTMLInputElement>("#file")!.addEventListener("change", (e
   const input = e.target as HTMLInputElement;
   const file = input.files?.[0];
   if (!file) return;
-  void file.text().then((t) => importText(t));
+  void file.text().then(
+    (t) => importText(t),
+    () => {
+      toolStatus.textContent = "That file could not be read.";
+      toolStatus.classList.add("error");
+    },
+  );
   input.value = "";
 });
 document.querySelector("#export")!.addEventListener("click", () => {
@@ -288,6 +294,15 @@ if (shared) {
   toolStatus.classList.add("error");
 }
 render();
+
+// Tile failures are non-fatal: say so once, since the route is computed locally.
+const mapNote = document.querySelector<HTMLElement>("#mapnote")!;
+let tileNoticeShown = false;
+map.onTileError = () => {
+  if (tileNoticeShown) return;
+  tileNoticeShown = true;
+  mapNote.hidden = false;
+};
 
 // Theme: persisted preference, following the OS setting unless overridden.
 const themeButton = document.querySelector<HTMLButtonElement>("#theme")!;
