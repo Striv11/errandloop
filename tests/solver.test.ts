@@ -96,3 +96,21 @@ describe("solve vs exact optimum", () => {
     }
   });
 });
+
+describe("scale", () => {
+  it("solves 200 stops in under a second and beats nearest neighbour", () => {
+    const rand = rng(42);
+    const pts = Array.from({ length: 200 }, () => ({
+      lat: 12.9 + rand() * 0.2,
+      lng: 77.5 + rand() * 0.2,
+    }));
+    const m = distanceMatrix(pts);
+    const t0 = performance.now();
+    const s = solve(m, { closed: true, seed: 1 });
+    expect(performance.now() - t0).toBeLessThan(1000);
+    expect(new Set(s.order).size).toBe(200);
+    expect(s.order[0]).toBe(0);
+    const nn = tourLength(m, nearestNeighbor(m, 0), { closed: true });
+    expect(s.length).toBeLessThan(nn);
+  });
+});

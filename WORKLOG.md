@@ -62,3 +62,12 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Tests (2 new): oversized input guard, near-limit input still parsed.
 - Not verified: the new notice and About section in a real browser. Screenshots are still missing (tiles need the network and I added no capture tooling), so day 6 stays `[~]`.
 - Next: capture README screenshots, then day 7: Playwright E2E, 200-stop benchmark, Pages link.
+
+## 2026-12-06 (day 7, part 1)
+
+- Found by benchmarking: `orOpt` rebuilt and re-costed whole routes for every candidate move, so one 200-stop solve took ~3 s (the day 7 target is under 1 s). Rewrote it with O(1) delta evaluation and no per-candidate allocation; same move set, now ~0.1 s. Removed the unused `routeCost`.
+- Added `bench/bench.ts` (`npm run bench`): 200 seeded stops, fails if the default solve takes 1 s or more, and logs the gap to a 150-restart reference. Latest: ~226 ms, gap 1.81% to that reference (best known by this solver, not a proven optimum).
+- Test: 200-stop solve under 1 s, valid permutation, beats nearest neighbour. Existing optimum tests still pass.
+- Learned: restarts rarely improved on the greedy start at this size (identical lengths for 0-2 restarts), so the default restarts may be worth tuning.
+- Not done: Playwright E2E, CI run, Pages link, README screenshots. Day 7 stays `[~]`.
+- Next: Playwright flows (needs browser download), Pages deployment, screenshots.

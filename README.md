@@ -34,6 +34,7 @@ npm ci
 bash check.sh      # format, lint, typecheck, tests
 npm run dev        # dev server
 npm run build      # static build in dist/
+npm run bench      # 200-stop solver benchmark (must stay under 1 s)
 ```
 
 Requires Node 22+.
@@ -61,7 +62,7 @@ Keyboard shortcuts (ignored while typing in a field): `A` add a stop at the map 
 - [x] Dwell times and time windows (day 4)
 - [x] Import, GPX export, share links (day 5)
 - [~] Design system and shortcuts done; screenshots and error-state polish pending (day 6)
-- [ ] Playwright E2E, benchmark, release (day 7)
+- [~] Benchmark done (200 stops in ~0.1-0.2 s, about 1.8% above a 150-restart reference); Playwright E2E and Pages link pending (day 7)
 
 ## License
 

@@ -77,32 +77,38 @@ export function orOpt(m: Matrix, order: number[], opts: RouteOptions): number[] 
     improved = false;
     for (let len = 1; len <= 3 && !improved; len++) {
       for (let i = 1; i + len <= n && !improved; i++) {
-        const seg = order.slice(i, i + len);
-        const rest = [...order.slice(0, i), ...order.slice(i + len)];
-        const current = routeCost(m, order, closed);
-        // Try inserting after rest[k] for k = 0..rest.length-1.
-        for (let k = 0; k < rest.length && !improved; k++) {
-          if (k === i - 1) {
-            continue; // original place (forward); reversed handled below
-          }
-          for (const s of [seg, [...seg].reverse()]) {
-            const cand = [...rest.slice(0, k + 1), ...s, ...rest.slice(k + 1)];
-            if (routeCost(m, cand, closed) < current - EPS) {
-              order.splice(0, order.length, ...cand);
-              improved = true;
-              break;
+        const a = order[i]!;
+        const b = order[i + len - 1]!;
+        const prev = order[i - 1]!;
+        const next = i + len < n ? order[i + len]! : closed ? order[0]! : -1;
+        const gain =
+          dist(m, prev, a) + (next >= 0 ? dist(m, b, next) - dist(m, prev, next) : 0);
+        const restLen = n - len;
+        // rest[x] is the order with the segment removed, read without copying.
+        const rest = (x: number): number => order[x < i ? x : x + len]!;
+        for (let k = 0; k < restLen && !improved; k++) {
+          const p = rest(k);
+          const q = k + 1 < restLen ? rest(k + 1) : closed ? rest(0) : -1;
+          const base = q >= 0 ? dist(m, p, q) : 0;
+          const fwd = dist(m, p, a) + (q >= 0 ? dist(m, b, q) : 0) - base;
+          const rev = dist(m, p, b) + (q >= 0 ? dist(m, a, q) : 0) - base;
+          const reversed = len > 1 && rev < fwd;
+          const add = reversed ? rev : fwd;
+          if (k === i - 1 && !reversed) continue; // original place
+          if (add < gain - EPS) {
+            const seg = order.slice(i, i + len);
+            if (reversed) seg.reverse();
+            const cand: number[] = [];
+            for (let x = 0; x < restLen; x++) {
+              cand.push(rest(x));
+              if (x === k) cand.push(...seg);
             }
+            order.splice(0, order.length, ...cand);
+            improved = true;
           }
         }
       }
     }
   }
   return order;
-}
-
-function routeCost(m: Matrix, p: readonly number[], closed: boolean): number {
-  let t = 0;
-  for (let i = 0; i + 1 < p.length; i++) t += dist(m, p[i]!, p[i + 1]!);
-  if (closed && p.length > 2) t += dist(m, p[p.length - 1]!, p[0]!);
-  return t;
 }

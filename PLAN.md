@@ -10,7 +10,7 @@ Seven-day arc. Every milestone has acceptance criteria that can be checked by a 
 | 4   | Constraints: time windows and dwell | Per-stop dwell minutes and optional opening window; solver penalises lateness; ETA per stop with walking/driving speed setting; tests that a window forces the expected order                             | [x]    |
 | 5   | Search, import, share               | Address-free import via pasted "lat,lng" lines or GPX/CSV; shareable URL hash that restores the plan; export GPX; round-trip tests                                                                        | [x]    |
 | 6   | Polish and design system            | Light/dark theme, type scale, keyboard shortcuts (A add, Del remove, S solve, ?), phone layout, error states, landing section, screenshots in README (still missing)                                      | [~]    |
-| 7   | E2E, benchmark, release             | Playwright flows (add stops, solve, toggle open route, share URL) green in CI; benchmark: 200 stops solved in < 1 s with gap vs best-known logged; Pages live link in README                              | [ ]    |
+| 7   | E2E, benchmark, release             | Playwright flows (add stops, solve, toggle open route, share URL) green in CI; benchmark: 200 stops solved in < 1 s with gap vs best-known logged; Pages live link in README                              | [~]    |
 
 ## Stretch
 
